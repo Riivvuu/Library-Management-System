@@ -13,5 +13,5 @@
 5. Return a book, my history, librarian's all-loans page with filters (joins, filters, ilike). copies_available must always equal copies_total minus active loans.
 6. Break it on purpose: negative copies, duplicate email, someone else's loan ID, missing fields all fail cleanly.
 
-## Stretch: due date 14 days after borrowing plus overdue list; librarian approval of new members; one invented rule needing a clash-style check.
-## I am ready for bigger projects when I can, with no help: write a GET/POST route that validates and redirects; define two tables with a foreign key and relationship and query across them; keep a counter consistent through create/cancel/move; guard routes by role and cut off deactivated users; read a traceback and name the cause; rebuild stages 3 and 4 in an empty folder in one sitting.
+### Stretch: due date 14 days after borrowing plus overdue list; librarian approval of new members; one invented rule needing a clash-style check.
+### I am ready for bigger projects when I can, with no help: write a GET/POST route that validates and redirects; define two tables with a foreign key and relationship and query across them; keep a counter consistent through create/cancel/move; guard routes by role and cut off deactivated users; read a traceback and name the cause; rebuild stages 3 and 4 in an empty folder in one sitting.
