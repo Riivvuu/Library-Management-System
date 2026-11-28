@@ -24,3 +24,22 @@
 4. Guard routes by role and cut off deactivated users. 
 5. Read a traceback and name the cause. 
 6. Rebuild stages 3 and 4 in an empty folder in one sitting.
+
+## Notes to self
+
+### Role based functionalities
+
+1. **Librarian:** 
+- sees the number of books, loans and members in dashboard. 
+- They can further view details of each book, members, and loans. 
+- They can add books, edit, or remove them from catalogue.
+- They can also deactivate and re-activate each member.
+- They can search each book and user by their title and name respectively, in the books and users dashboard.
+- They can search loans from loans dashboard by applying various filters.
+
+2. **Members:**
+- see their current loans in dashboard. 
+- They can return the book from dashboard. 
+- They can see book details and whether they are available. 
+- If available, they can loan the book.
+- They can see their current and past loans in the loan history page
