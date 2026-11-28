@@ -1,9 +1,11 @@
 # PRACTICE PROJECT: BOOK LENDING DESK
-## Roles: Librarian (created by seed script, no registration) and Members (register).
+## Roles: 
+- **Librarian** (created by seed script, no registration)
+- **Members** (register).
 ## Tables:
-- users: id, name, email (unique), password_hash, role, active
-- books: id, title, author, copies_total, copies_available
-- loans: id, user_id, book_id, borrowed_on, returned_on (empty until returned)
+- **users:** id, name, email (unique), password_hash, role, active
+- **books:** id, title, author, copies_total, copies_available
+- **loans:** id, user_id, book_id, borrowed_on, returned_on (empty until returned)
 
 ## Stages, each done when it works and I can explain it:
 1. List and add books from a Python list, Bootstrap table and form (routes, GET/POST, Jinja inheritance, redirect after POST, flash).
@@ -13,5 +15,12 @@
 5. Return a book, my history, librarian's all-loans page with filters (joins, filters, ilike). copies_available must always equal copies_total minus active loans.
 6. Break it on purpose: negative copies, duplicate email, someone else's loan ID, missing fields all fail cleanly.
 
-### Stretch: due date 14 days after borrowing plus overdue list; librarian approval of new members; one invented rule needing a clash-style check.
-### I am ready for bigger projects when I can, with no help: write a GET/POST route that validates and redirects; define two tables with a foreign key and relationship and query across them; keep a counter consistent through create/cancel/move; guard routes by role and cut off deactivated users; read a traceback and name the cause; rebuild stages 3 and 4 in an empty folder in one sitting.
+**Stretch:** due date 14 days after borrowing plus overdue list; librarian approval of new members; one invented rule needing a clash-style check.
+
+**I am ready for bigger projects when I can, with no help:** 
+1. Write a GET/POST route that validates and redirects.
+2. Define two tables with a foreign key and relationship and query across them.
+3. Keep a counter consistent through create/cancel/move.
+4. Guard routes by role and cut off deactivated users. 
+5. Read a traceback and name the cause. 
+6. Rebuild stages 3 and 4 in an empty folder in one sitting.
