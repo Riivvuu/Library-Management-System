@@ -43,3 +43,27 @@
 - They can see book details and whether they are available. 
 - If available, they can loan the book.
 - They can see their current and past loans in the loan history page
+
+### Templates
+
+Base is the default template, which has... lets say a header, and a footer, which stay visible for every url. all other html files extend base. index is the homepage, which asks user to login or register. then theres register and login files. for librarian, theres dashboard, books, book_details, book_form, members, and loans. for members, theres dashboard, books, book_details, and loan_history.
+
+1. base.html
+
+2. index.html
+
+3. register.html
+
+4. login.html
+
+5. librarian\
+- dashboard.html
+- books.html
+- book_details.html
+- book_form.html
+
+6. members\
+- dashboard.html
+- books.html
+- book_details.html
+- loan_history.html
