@@ -49,21 +49,23 @@
 Base is the default template, which has... lets say a header, and a footer, which stay visible for every url. all other html files extend base. index is the homepage, which asks user to login or register. then theres register and login files. for librarian, theres dashboard, books, book_details, book_form, members, and loans. for members, theres dashboard, books, book_details, and loan_history.
 
 1. base.html
-
 2. index.html
-
 3. register.html
-
 4. login.html
-
 5. librarian\
 - dashboard.html
 - books.html
 - book_details.html
 - book_form.html
-
 6. members\
 - dashboard.html
 - books.html
 - book_details.html
 - loan_history.html
+
+## Notes by AI Assistant
+
+| Stage | Written by you | Asked me about |
+|---|---|---|
+| 0 | Feature notes, template plan, id warm-up script | Stage 1 planning, id generation, validation approach, warm-up review |
+| 1a | app.py (list, route), base.html, books.html; fixed name clash and typo after review | Bootstrap basics, how to apply classes |

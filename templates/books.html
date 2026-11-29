@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Title</th>
+            <th>Author</th>
+            <th>Total Copies</th>
+            <th>Copies Available</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for book in books %}
+        <tr>
+            <td>{{book.title}}</td>
+            <td>{{book.author}}</td>
+            <td>{{book.total_copies}}</td>
+            <td>{{book.available_copies}}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+<a href="/books/new" class="btn btn-primary">Add book</a>
+{% endblock %}
