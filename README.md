@@ -70,3 +70,4 @@ Base is the default template, which has... lets say a header, and a footer, whic
 | 0 | Feature notes, template plan, id warm-up script | Stage 1 planning, id generation, validation approach, warm-up review |
 | 1a | app.py (list, route), base.html, books.html; fixed name clash and typo after review (table now displays) | Bootstrap basics, how to apply classes |
 | 1b | Form attempt in progress | How to break the form into steps, common error meanings |
+| 1 | app.py (list, routes, add route with validation, increment()), base.html, books.html, book_form.html, flash loop | Bootstrap usage, form debugging in steps, where to call increment(), value="{{ }}" pre-fill. Fixes after review: name clash, typo, early return, except that didn't stop, GET-path crash. Explained to you: Post/Redirect/Get, session signing, why available is server-set |
