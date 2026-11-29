@@ -68,4 +68,5 @@ Base is the default template, which has... lets say a header, and a footer, whic
 | Stage | Written by you | Asked me about |
 |---|---|---|
 | 0 | Feature notes, template plan, id warm-up script | Stage 1 planning, id generation, validation approach, warm-up review |
-| 1a | app.py (list, route), base.html, books.html; fixed name clash and typo after review | Bootstrap basics, how to apply classes |
+| 1a | app.py (list, route), base.html, books.html; fixed name clash and typo after review (table now displays) | Bootstrap basics, how to apply classes |
+| 1b | Form attempt in progress | How to break the form into steps, common error meanings |

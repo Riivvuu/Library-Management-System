@@ -3,6 +3,7 @@
 <table class="table table-striped">
     <thead>
         <tr>
+            <th>Id</th>
             <th>Title</th>
             <th>Author</th>
             <th>Total Copies</th>
@@ -12,6 +13,7 @@
     <tbody>
         {% for book in books %}
         <tr>
+            <td>{{book.id}}</td>
             <td>{{book.title}}</td>
             <td>{{book.author}}</td>
             <td>{{book.total_copies}}</td>

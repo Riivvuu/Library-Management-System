@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<form action="/books/new" method="POST">
+    <div class="mb-3">
+        <label for="title" class="form-label">Title:</label>
+        <input type="text" class="form-control" id="title" name="title" value="{{ title }}" required>
+    </div>
+    <div class="mb-3">
+        <label for="author" class="form-label">Author:</label>
+        <input type="text" class="form-control" id="author" name="author" value="{{ author }}" required>
+    </div>
+    <div class="mb-3">
+        <label for="total_copies" min="1" class="form-label">Total Copies:</label>
+        <input type="number" class="form-control" id="total_copies" name="total_copies" value="{{ total_copies }}"
+            required>
+    </div>
+    <button type="submit" class="btn btn-primary">Add</button>
+</form>
+
+
+{% endblock %}
