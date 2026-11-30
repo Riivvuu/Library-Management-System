@@ -10,11 +10,24 @@
 </head>
 
 <body>
-    <div class="container">
-        <h1>Library Management System</h1>
+    <nav class="navbar navbar-expand navbar-dark bg-dark px-3">
+        <h1 class="navbar-brand">Library Management System</h1>
+        {% if current_user.is_authenticated %}
+        <div class="me-auto">
+            <form action="/logout" method="POST" class="d-inline">
+                <button type="submit" class="btn btn-danger">Logout</button>
+            </form>
+        </div>
+        {% endif %}
+    </nav>
+    <div class="container mt-4 mb-5">
         {% for category, message in get_flashed_messages(with_categories=true) %}
         <div class="alert alert-{{ category }}">{{ message }}</div>
         {% endfor %}
+    </div>
+    <div class="container">
+
+
         {% block content %}
         {% endblock %}
     </div>

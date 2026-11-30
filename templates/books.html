@@ -23,14 +23,18 @@
             <td>{{book.author}}</td>
             <td>{{book.total_copies}}</td>
             <td>{{book.available_copies}}</td>
+            {% if current_user.role=="librarian" %}
             <td><a href="/books/{{book.id}}/edit" class="btn btn-primary">Edit</a>
                 <form action="/books/{{book.id}}/delete" method="POST" class="d-inline">
                     <button type="submit" class="btn btn-danger">Delete</button>
                 </form>
             </td>
+            {% endif %}
         </tr>
         {% endfor %}
     </tbody>
 </table>
+{% if current_user.role=="librarian" %}
 <a href="/books/new" class="btn btn-primary">Add book</a>
+{% endif %}
 {% endblock %}

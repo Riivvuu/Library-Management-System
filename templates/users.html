@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<form method="GET">
+    <input type="text" name="q" value="{{q}}" placeholder="Search by name or email">
+    <button type="submit" class="btn btn-primary">Search</button>
+</form>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Active</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for user in users %}
+        <tr>
+            <td>{{user.name}}</td>
+            <td>{{user.email}}</td>
+            <td>{{user.active}}</td>
+            <td>
+                {% if user.role!="librarian" %}
+                <form action="/users/{{user.id}}/approval" method="POST">
+
+                    {% if user.active %}
+                    <button type="submit" class="btn btn-danger">Deactivate</button>
+                    {% else %}
+                    <button type="submit" class="btn btn-primary">Activate</button>
+                    {% endif %}
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+
+{% endblock %}

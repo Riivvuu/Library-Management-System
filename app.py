@@ -1,16 +1,31 @@
-from flask import Flask, render_template, request, flash, redirect, url_for
-from models import db, Book
+from flask import Flask, render_template, request, flash, redirect, url_for, abort
+from werkzeug.security import generate_password_hash, check_password_hash
+from flask_login import (
+    login_user,
+    logout_user,
+    login_required,
+    current_user,
+    LoginManager,
+)
+from models import db, Book, User
+from sqlalchemy.exc import IntegrityError
+from functools import wraps
+
+login_manager = LoginManager()
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = "sumthin"
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///lms.db"
 
+
 db.init_app(app)
+login_manager.init_app(app)
+login_manager.login_view = "login"
 
 with app.app_context():
     db.create_all()
-    existing = db.session.query(Book).first()
-    if not existing:
+    existing_book = db.session.query(Book).first()
+    if not existing_book:
         book_1 = Book(
             title="1984", author="George Orwell", total_copies=5, available_copies=5
         )
@@ -20,6 +35,29 @@ with app.app_context():
         db.session.add_all([book_1, book_2])
         db.session.commit()
 
+    existing_user = db.session.query(User).filter_by(role="librarian").first()
+    if not existing_user:
+        adm_name = "Rivu"
+        adm_email = "adm@gmail.com"
+        adm_password = "asdlkjferjgot45@"
+        admin = User(
+            name=adm_name,
+            email=adm_email,
+            password_hash=generate_password_hash(adm_password),
+            role="librarian",
+            active=True,
+        )
+        db.session.add(admin)
+        db.session.commit()
+
+
+@login_manager.user_loader
+def load_user(user_id):
+    user = db.session.get(User, int(user_id))
+    if user is None or not user.active:
+        return None
+    return user
+
 
 def search_conditions(q, *columns):
     conditions = []
@@ -28,7 +66,102 @@ def search_conditions(q, *columns):
     return conditions
 
 
+def librarian_required(f):
+    @wraps(f)
+    def wrapper(*args, **kwargs):
+        if not current_user.is_authenticated:
+            return login_manager.unauthorized()
+        if current_user.role != "librarian":
+            abort(403)
+        return f(*args, **kwargs)
+
+    return wrapper
+
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+        if not name or not email or not password:
+            flash("Enter all details", "danger")
+            return render_template("register.html", name=name, email=email)
+        if len(name) > 30:
+            flash("That name can't be real, too large", "danger")
+            return render_template("register.html", name=name, email=email)
+        if len(password) < 6:
+            flash("Password too short", "danger")
+            return render_template("register.html", name=name, email=email)
+        password_hash = generate_password_hash(password)
+        new_user = User(
+            name=name,
+            email=email,
+            password_hash=password_hash,
+            role="member",
+            active=True,
+        )
+        db.session.add(new_user)
+        try:
+            db.session.commit()
+        except IntegrityError:
+            flash("That email is already registered", "danger")
+            db.session.rollback()
+            return render_template("register.html", name=name, email=email)
+        flash("Registered successfully, please proceed to login", "success")
+        return redirect(url_for("login"))
+    return render_template("register.html")
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+        user = User.query.filter_by(email=email).first()
+        if not email or not password:
+            flash("Enter all details", "danger")
+            return render_template("login.html", email=email, password=password)
+        if user is None or not check_password_hash(user.password_hash, password):
+            flash("Invalid password or email", "danger")
+            return render_template("login.html")
+        if not user.active:
+            flash("You have been deactivated, contact librarian", "danger")
+            return render_template("login.html")
+        login_user(user)
+        flash("Logged in", "success")
+        return redirect(url_for("books"))
+    return render_template("login.html")
+
+
+@app.route("/logout", methods=["POST"])
+@login_required
+def logout():
+    logout_user()
+    flash("Logged out", "success")
+    return redirect(url_for("login"))
+
+
+@app.route("/users/<int:user_id>/approval", methods=["POST"])
+@librarian_required
+def approval(user_id):
+    user = db.get_or_404(User, user_id)
+    if user.role == "librarian":
+        flash("The librarian account cannot be deactivated.", "danger")
+    else:
+        if user.active:
+            user.active = False
+            db.session.commit()
+            flash(f"{user.name} is de-activated", "info")
+        else:
+            user.active = True
+            db.session.commit()
+            flash(f"{user.name} is activated", "info")
+    return redirect(url_for("users"))
+
+
 @app.route("/books")
+@login_required
 def books():
     q = request.args.get("q", "").strip()
     if q:
@@ -41,6 +174,7 @@ def books():
 
 
 @app.route("/books/new", methods=["GET", "POST"])
+@librarian_required
 def new_book():
     if request.method == "POST":
         title = request.form.get("title", "").strip()
@@ -84,6 +218,7 @@ def new_book():
 
 
 @app.route("/books/<int:book_id>/edit", methods=["GET", "POST"])
+@librarian_required
 def book_edit(book_id):
     this_book = db.get_or_404(Book, book_id)
     if request.method == "POST":
@@ -147,12 +282,26 @@ def book_edit(book_id):
 
 
 @app.route("/books/<int:book_id>/delete", methods=["POST"])
+@librarian_required
 def book_delete(book_id):  # todo: block delete if the book has active loans
     this_book = db.get_or_404(Book, book_id)
     db.session.delete(this_book)
     db.session.commit()
     flash("Book deleted.", "success")
     return redirect(url_for("books"))
+
+
+@app.route("/users")
+@librarian_required
+def users():
+    q = request.args.get("q", "").strip()
+    if q:
+        conditions = search_conditions(q, User.name, User.email)
+        query = User.query.filter(db.or_(*conditions))
+        list_users = query.all()
+        return render_template("users.html", users=list_users, q=q)
+    list_users = db.session.query(User).all()
+    return render_template("users.html", users=list_users)
 
 
 if __name__ == "__main__":
