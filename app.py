@@ -1,41 +1,29 @@
 from flask import Flask, render_template, request, flash, redirect, url_for
+from models import db, Book
 
 app = Flask(__name__)
-app.secret_key = "sumthin"
+app.config["SECRET_KEY"] = "sumthin"
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///lms.db"
 
-list_books = [
-    {
-        "id": 1,
-        "title": "1984",
-        "author": "George Orwell",
-        "total_copies": 5,
-        "available_copies": 5,
-    },
-    {
-        "id": 2,
-        "title": "Berserk",
-        "author": "Kentaro Miura",
-        "total_copies": 4,
-        "available_copies": 4,
-    },
-    {
-        "id": 3,
-        "title": "The Great Gatsby",
-        "author": "F. Scott Fitzgerald",
-        "total_copies": 5,
-        "available_copies": 5,
-    },
-]
-next_id = 4
+db.init_app(app)
 
-
-def increment():
-    global next_id  # Tells Python to use the global 'count'
-    next_id += 1
+with app.app_context():
+    db.create_all()
+    existing = db.session.query(Book).first()
+    if not existing:
+        book_1 = Book(
+            title="1984", author="George Orwell", total_copies=5, available_copies=5
+        )
+        book_2 = Book(
+            title="Berserk", author="Kentaro Miura", total_copies=6, available_copies=6
+        )
+        db.session.add_all([book_1, book_2])
+        db.session.commit()
 
 
 @app.route("/books")
 def books():
+    list_books = db.session.query(Book).all()
     return render_template("books.html", books=list_books)
 
 
@@ -57,22 +45,25 @@ def new_book():
             return render_template(
                 "book_form.html", title=title, author=author, total_copies=tot_copies
             )
-
+        if len(title) > 100 or len(author) > 30:
+            flash("You sure about the title or author name?", "danger")
+            return render_template(
+                "book_form.html", title=title, author=author, total_copies=tot_copies
+            )
         if tot_copies < 1:
             flash("Total copies cannot be less than 1", "danger")
             return render_template(
                 "book_form.html", title=title, author=author, total_copies=tot_copies
             )
         avl_copies = tot_copies
-        n_book = {
-            "id": next_id,
-            "title": title,
-            "author": author,
-            "total_copies": tot_copies,
-            "available_copies": avl_copies,
-        }
-        list_books.append(n_book)
-        increment()
+        n_book = Book(
+            title=title,
+            author=author,
+            total_copies=tot_copies,
+            available_copies=avl_copies,
+        )
+        db.session.add(n_book)
+        db.session.commit()
         flash("New book added", "success")
         return redirect(url_for("books"))
 
@@ -80,4 +71,4 @@ def new_book():
 
 
 if __name__ == "__main__":
-    app.run()
+    app.run(debug=True)
