@@ -1,5 +1,9 @@
 {% extends "base.html" %}
 {% block content %}
+<form action="/books" method="GET">
+    <input type="text" name="q" value="{{q}}" placeholder="Search my title or author">
+    <button type="submit" class="btn btn-primary">Search</button>
+</form>
 <table class="table table-striped">
     <thead>
         <tr>
@@ -8,6 +12,7 @@
             <th>Author</th>
             <th>Total Copies</th>
             <th>Copies Available</th>
+            <th></th>
         </tr>
     </thead>
     <tbody>
@@ -18,6 +23,11 @@
             <td>{{book.author}}</td>
             <td>{{book.total_copies}}</td>
             <td>{{book.available_copies}}</td>
+            <td><a href="/books/{{book.id}}/edit" class="btn btn-primary">Edit</a>
+                <form action="/books/{{book.id}}/delete" method="POST" class="d-inline">
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </form>
+            </td>
         </tr>
         {% endfor %}
     </tbody>
