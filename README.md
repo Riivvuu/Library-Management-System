@@ -73,3 +73,6 @@ Base is the default template, which has... lets say a header, and a footer, whic
 | 1 | app.py (list, routes, add route with validation, increment()), base.html, books.html, book_form.html, flash loop | Bootstrap usage, form debugging in steps, where to call increment(), value="{{ }}" pre-fill. Fixes after review: name clash, typo, early return, except that didn't stop, GET-path crash. Explained to you: Post/Redirect/Get, session signing, why available is server-set |
 | 2 | models.py, init_app, seed, add/edit/delete routes, search (prefix match, your choice), loaned formula (found on review, fixed and tested by you), q fix | App context, GET vs POST for delete, Book.id vs book.id, or_(*conditions). Explained to you: loaned trace, confirmation-page idea |
 | 3 | Register, login, load_user inactive rule, logout, approval, role checks, template conditions | load_user explained three ways, Flask-Login setup, three zip reviews that found missing guards and the approval bugs. Asked me for the librarian_required decorator code; explained to you. You apply it to the routes |
+| 4 | Loan model, borrow route, buttons, held_ids, delete rule | Cap and same-book bugs found in review, join approach explained |
+|| Borrow route, held_ids, delete rule, /loans fixes you made yourself | Cleaner books.html and navbar provided on request; |
+

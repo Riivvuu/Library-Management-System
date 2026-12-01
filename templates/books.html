@@ -30,6 +30,19 @@
                 </form>
             </td>
             {% endif %}
+            {% if current_user.role=="member" %}
+            <td>
+                <form action="/books/{{book.id}}/loan" method="POST" class="d-inline">
+                    {% if book.id not in held_ids and book.available_copies > 0 %}
+                    <button type="submit" class="btn btn-primary">Loan</button>
+                    {% elif book.id in held_ids %}
+                    <button type="disabled" class="btn btn-secondary">Loaned</button>
+                    {% else %}
+                    <button type="disabled" class="btn btn-secondary">Unavailable</button>
+                    {% endif %}
+                </form>
+            </td>
+            {% endif %}
         </tr>
         {% endfor %}
     </tbody>

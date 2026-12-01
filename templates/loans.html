@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<form action="/loans" method="GET">
+    <input type="text" name="q" value="{{q}}" placeholder="Search by user or book name">
+    <button type="submit" class="btn btn-primary">Search</button>
+</form>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>Book</th>
+            <th>User</th>
+            <th>Borrowed on</th>
+            <th>Returned on</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for loan in loans %}
+        <tr>
+            <td>{{loan.id}}</td>
+            <td>{{loan.book.title}}</td>
+            <td>{{loan.user.name}}</td>
+            <td>{{loan.borrowed_on}}</td>
+            <td>{{loan.returned_on}}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

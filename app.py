@@ -7,7 +7,7 @@ from flask_login import (
     current_user,
     LoginManager,
 )
-from models import db, Book, User
+from models import db, Book, User, Loan
 from sqlalchemy.exc import IntegrityError
 from functools import wraps
 
@@ -164,13 +164,15 @@ def approval(user_id):
 @login_required
 def books():
     q = request.args.get("q", "").strip()
+    held_ids = set()
+    if current_user.role == "member":
+        held_ids = {l.book_id for l in current_user.loans if l.returned_on is None}
+    query = Book.query
     if q:
         conditions = search_conditions(q, Book.title, Book.author)
         query = Book.query.filter(db.or_(*conditions))
-        list_books = query.all()
-        return render_template("books.html", books=list_books, q=q)
-    list_books = db.session.query(Book).all()
-    return render_template("books.html", books=list_books)
+    list_books = query.all()
+    return render_template("books.html", books=list_books, q=q, held_ids=held_ids)
 
 
 @app.route("/books/new", methods=["GET", "POST"])
@@ -283,8 +285,11 @@ def book_edit(book_id):
 
 @app.route("/books/<int:book_id>/delete", methods=["POST"])
 @librarian_required
-def book_delete(book_id):  # todo: block delete if the book has active loans
+def book_delete(book_id):
     this_book = db.get_or_404(Book, book_id)
+    if db.session.query(Loan).filter_by(book_id=this_book.id).first():
+        flash("Book has a loan history, can't be deleted", "danger")
+        return redirect(url_for("books"))
     db.session.delete(this_book)
     db.session.commit()
     flash("Book deleted.", "success")
@@ -302,6 +307,54 @@ def users():
         return render_template("users.html", users=list_users, q=q)
     list_users = db.session.query(User).all()
     return render_template("users.html", users=list_users)
+
+
+@app.route("/loans")
+@librarian_required
+def loans():
+    q = request.args.get("q", "").strip()
+    query = Loan.query.join(User).join(Book)
+    if q:
+        conditions = search_conditions(q, User.name, Book.title)
+        query = query.filter(db.or_(*conditions))
+        list_loans = query.all()
+        return render_template("loans.html", loans=list_loans, q=q)
+    list_loans = db.session.query(Loan).all()
+    return render_template("loans.html", loans=list_loans)
+
+
+@app.route("/books/<int:book_id>/loan", methods=["POST"])
+@login_required
+def loan(book_id):
+    if current_user.role != "member":
+        abort(403)
+
+    book = db.get_or_404(Book, book_id)
+
+    if book.available_copies <= 0:
+        flash("No more copies available, please wait a few days", "danger")
+        return redirect(url_for("books"))
+    if (
+        db.session.query(Loan)
+        .filter_by(user_id=current_user.id, book_id=book.id, returned_on=None)
+        .first()
+    ):
+        flash("You've already loaned this book", "danger")
+        return redirect(url_for("books"))
+    if (
+        db.session.query(Loan)
+        .filter_by(user_id=current_user.id, returned_on=None)
+        .count()
+        >= 3
+    ):
+        flash("You can't loan more than 3 books at once", "danger")
+        return redirect(url_for("books"))
+    n_loan = Loan(user_id=current_user.id, book_id=book.id)
+    book.available_copies -= 1
+    db.session.add(n_loan)
+    db.session.commit()
+    flash("Successfully loaned", "success")
+    return redirect(url_for("books"))
 
 
 if __name__ == "__main__":
