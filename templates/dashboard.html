@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            {% if current_user.role == "librarian" %}
+            <th>Number of Books</th>
+            <th>Number of Users</th>
+            {% endif %}
+            <th>Number of active loans</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            {% if current_user.role == "librarian" %}
+            <td>{{book_count}}</td>
+            <td>{{user_count}}</td>
+            {% endif %}
+            <td>{{active_loan_count}}</td>
+        </tr>
+    </tbody>
+</table>
+{% if current_user.role == "member" %}
+<table class="table table-striped align-middle caption-top">
+    <caption>Your Active Loans</caption>
+    <thead>
+        <tr>
+            <th>Book</th>
+            <th>Borrowed on</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for loan in loans %}
+        <tr>
+            <td>{{loan.book.title}}</td>
+            <td>{{loan.borrowed_on}}</td>
+            <td>
+                <form action="{{url_for('loan_return', loan_id=loan.id)}}" method="POST">
+                    <button type="submit" class="btn  btn-sm btn-primary">Return</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td>No active loans</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endif %}
+{% endblock %}

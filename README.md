@@ -75,4 +75,4 @@ Base is the default template, which has... lets say a header, and a footer, whic
 | 3 | Register, login, load_user inactive rule, logout, approval, role checks, template conditions | load_user explained three ways, Flask-Login setup, three zip reviews that found missing guards and the approval bugs. Asked me for the librarian_required decorator code; explained to you. You apply it to the routes |
 | 4 | Loan model, borrow route, buttons, held_ids, delete rule | Cap and same-book bugs found in review, join approach explained |
 || Borrow route, held_ids, delete rule, /loans fixes you made yourself | Cleaner books.html and navbar provided on request; |
-
+| 5 | Return route, dashboard, nav, /check logic, template cleanups | /loans route, form, check.html, books.html and navbar provided by me on request; you applied them. Old and new versions compared at your request |

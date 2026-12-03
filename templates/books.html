@@ -1,10 +1,15 @@
 {% extends "base.html" %}
 {% block content %}
-<form action="/books" method="GET">
-    <input type="text" name="q" value="{{q}}" placeholder="Search my title or author">
-    <button type="submit" class="btn btn-primary">Search</button>
-</form>
-<table class="table table-striped">
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <form action="{{ url_for('books') }}" method="GET" class="d-flex gap-2">
+        <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search by title or author">
+        <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+    {% if current_user.role == "librarian" %}
+    <a href="{{ url_for('new_book') }}" class="btn btn-success">Add book</a>
+    {% endif %}
+</div>
+<table class="table table-striped align-middle">
     <thead>
         <tr>
             <th>Id</th>
@@ -12,7 +17,7 @@
             <th>Author</th>
             <th>Total Copies</th>
             <th>Copies Available</th>
-            <th></th>
+            <th>Actions</th>
         </tr>
     </thead>
     <tbody>
@@ -23,31 +28,30 @@
             <td>{{book.author}}</td>
             <td>{{book.total_copies}}</td>
             <td>{{book.available_copies}}</td>
-            {% if current_user.role=="librarian" %}
-            <td><a href="/books/{{book.id}}/edit" class="btn btn-primary">Edit</a>
-                <form action="/books/{{book.id}}/delete" method="POST" class="d-inline">
-                    <button type="submit" class="btn btn-danger">Delete</button>
-                </form>
-            </td>
-            {% endif %}
-            {% if current_user.role=="member" %}
             <td>
-                <form action="/books/{{book.id}}/loan" method="POST" class="d-inline">
-                    {% if book.id not in held_ids and book.available_copies > 0 %}
-                    <button type="submit" class="btn btn-primary">Loan</button>
-                    {% elif book.id in held_ids %}
-                    <button type="disabled" class="btn btn-secondary">Loaned</button>
-                    {% else %}
-                    <button type="disabled" class="btn btn-secondary">Unavailable</button>
+                <div class="d-flex gap-2">
+                    {% if current_user.role=="librarian" %}
+                    <a href="{{url_for('book_edit',book_id=book.id)}}" class="btn btn-sm btn-primary">Edit</a>
+                    <form action="{{url_for('book_delete',book_id=book.id)}}" method="POST" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                    {% elif current_user.role=="member" %}
+
+                    <form action="{{url_for('loan',book_id=book.id)}}" method="POST" class="d-inline">
+                        {% if book.id not in held_ids and book.available_copies > 0 %}
+                        <button type="submit" class="btn  btn-sm btn-primary">Loan</button>
+                        {% elif book.id in held_ids %}
+                        <button type="button" class="btn  btn-sm btn-secondary" disabled>Loaned</button>
+                        {% else %}
+                        <button type="button" class="btn btn-sm btn-secondary" disabled>Unavailable</button>
+                        {% endif %}
+                    </form>
+
                     {% endif %}
-                </form>
+                </div>
             </td>
-            {% endif %}
         </tr>
         {% endfor %}
     </tbody>
 </table>
-{% if current_user.role=="librarian" %}
-<a href="/books/new" class="btn btn-primary">Add book</a>
-{% endif %}
 {% endblock %}

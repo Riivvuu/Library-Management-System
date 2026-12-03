@@ -1,3 +1,4 @@
+from datetime import date
 from flask import Flask, render_template, request, flash, redirect, url_for, abort
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_login import (
@@ -130,7 +131,7 @@ def login():
             return render_template("login.html")
         login_user(user)
         flash("Logged in", "success")
-        return redirect(url_for("books"))
+        return redirect(url_for("dashboard"))
     return render_template("login.html")
 
 
@@ -310,17 +311,26 @@ def users():
 
 
 @app.route("/loans")
-@librarian_required
+@login_required
 def loans():
     q = request.args.get("q", "").strip()
+    status = request.args.get("status", "")
+    is_librarian = current_user.role == "librarian"
+
     query = Loan.query.join(User).join(Book)
+    if not is_librarian:
+        query = query.filter(Loan.user_id == current_user.id)
+
     if q:
-        conditions = search_conditions(q, User.name, Book.title)
-        query = query.filter(db.or_(*conditions))
-        list_loans = query.all()
-        return render_template("loans.html", loans=list_loans, q=q)
-    list_loans = db.session.query(Loan).all()
-    return render_template("loans.html", loans=list_loans)
+        columns = [User.name, Book.title] if is_librarian else [Book.title]
+        query = query.filter(db.or_(*search_conditions(q, *columns)))
+    if status == "active":
+        query = query.filter(Loan.returned_on.is_(None))
+    elif status == "returned":
+        query = query.filter(Loan.returned_on.is_not(None))
+
+    list_loans = query.order_by(Loan.borrowed_on.desc()).all()
+    return render_template("loans.html", loans=list_loans, q=q, status=status)
 
 
 @app.route("/books/<int:book_id>/loan", methods=["POST"])
@@ -355,6 +365,65 @@ def loan(book_id):
     db.session.commit()
     flash("Successfully loaned", "success")
     return redirect(url_for("books"))
+
+
+@app.route("/loans/<int:loan_id>/return", methods=["POST"])
+@login_required
+def loan_return(loan_id):
+    if current_user.role == "librarian":
+        abort(403)
+    this_loan = db.get_or_404(Loan, loan_id)
+    if this_loan.user_id != current_user.id:
+        abort(404)
+    if this_loan.returned_on:
+        flash("You have already returned this book", "info")
+        return redirect(url_for("loans"))
+    this_loan.returned_on = date.today()
+    this_book = this_loan.book
+    this_book.available_copies += 1
+    db.session.commit()
+    flash("Successfully returned", "success")
+    return redirect(url_for("loans"))
+
+
+@app.route("/dashboard")
+@login_required
+def dashboard():
+    if current_user.role == "librarian":
+        return render_template(
+            "dashboard.html",
+            book_count=Book.query.count(),
+            user_count=User.query.filter_by(role="member").count(),
+            active_loan_count=Loan.query.filter(Loan.returned_on.is_(None)).count(),
+        )
+    if current_user.role == "member":
+        return render_template(
+            "dashboard.html",
+            active_loan_count=Loan.query.filter(
+                Loan.user_id == current_user.id,
+                Loan.returned_on.is_(None),
+            ).count(),
+            loans=Loan.query.filter(
+                Loan.user_id == current_user.id, Loan.returned_on.is_(None)
+            ).all(),
+        )
+
+
+@app.route("/check")
+@librarian_required
+def check():
+    problems = []
+    for book in Book.query.all():
+        active = (
+            db.session.query(Loan).filter_by(book_id=book.id, returned_on=None).count()
+        )
+        expected = book.total_copies - active
+        if expected != book.available_copies:
+            problems.append(
+                f"{book.title}: total {book.total_copies}, active loans {active}, available {book.available_copies} (expected {expected})"
+            )
+
+    return render_template("check.html", problems=problems)
 
 
 if __name__ == "__main__":
