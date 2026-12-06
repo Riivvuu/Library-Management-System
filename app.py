@@ -1,5 +1,6 @@
 import os
 from flask import Flask
+from flask_wtf import CSRFProtect
 from dotenv import load_dotenv
 
 
@@ -9,12 +10,14 @@ from extension import login_manager
 from seed import seed
 
 load_dotenv()
+csrf = CSRFProtect()
 
 
 def create_app():
     app = Flask(__name__)
     app.config["SECRET_KEY"] = os.environ["SECRET_KEY"]
     app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///lms.db"
+    csrf.init_app(app)
 
     db.init_app(app)
     login_manager.init_app(app)

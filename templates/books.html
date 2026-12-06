@@ -33,11 +33,13 @@
                     {% if current_user.role=="librarian" %}
                     <a href="{{url_for('librarian.book_edit',book_id=book.id)}}" class="btn btn-sm btn-primary">Edit</a>
                     <form action="{{url_for('librarian.book_delete',book_id=book.id)}}" method="POST" class="d-inline">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn btn-sm btn-danger">Delete</button>
                     </form>
                     {% elif current_user.role=="member" %}
 
                     <form action="{{url_for('member.loan',book_id=book.id)}}" method="POST" class="d-inline">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         {% if book.id not in held_ids and book.available_copies > 0 %}
                         <button type="submit" class="btn  btn-sm btn-primary">Loan</button>
                         {% elif book.id in held_ids %}
