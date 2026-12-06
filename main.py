@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request
+from flask import Blueprint, render_template, request, redirect, url_for
 from flask_login import (
     login_required,
     current_user,
@@ -9,13 +9,18 @@ from access import search_conditions
 main_bp = Blueprint("main", __name__)
 
 
+@main_bp.route("/")
+def index():
+    return redirect(url_for("main.dashboard"))
+
+
 @main_bp.route("/books")
 @login_required
 def books():
     q = request.args.get("q", "").strip()
     held_ids = set()
     if current_user.role == "member":
-        held_ids = {l.book_id for l in current_user.loans if l.returned_on is None}
+        held_ids = {l.book_id for l in current_user.loans if l.returned_on is None}  # noqa: E741
     query = Book.query
     if q:
         conditions = search_conditions(q, Book.title, Book.author)

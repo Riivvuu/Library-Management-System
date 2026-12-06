@@ -1,78 +1,135 @@
-# PRACTICE PROJECT: BOOK LENDING DESK
-## Roles: 
-- **Librarian** (created by seed script, no registration)
-- **Members** (register).
-## Tables:
-- **users:** id, name, email (unique), password_hash, role, active
-- **books:** id, title, author, copies_total, copies_available
-- **loans:** id, user_id, book_id, borrowed_on, returned_on (empty until returned)
+# Library Management System
 
-## Stages, each done when it works and I can explain it:
-1. List and add books from a Python list, Bootstrap table and form (routes, GET/POST, Jinja inheritance, redirect after POST, flash).
-2. Move to SQLite: add, edit, delete, search by title (models, create_all, session, queries, get_or_404). Data survives restart; deleting the .db rebuilds from code.
-3. Register, login, logout, seeded librarian, role guard (hashing, Flask-Login, sessions, before_request). Member gets 403 on librarian URLs; deactivated member is cut off on next click.
-4. Borrow a book (foreign keys, relationship, seat/copy accounting in one commit). Rules: no borrowing at 0 copies, no borrowing the same book twice while holding it, max 3 active loans per member.
-5. Return a book, my history, librarian's all-loans page with filters (joins, filters, ilike). copies_available must always equal copies_total minus active loans.
-6. Break it on purpose: negative copies, duplicate email, someone else's loan ID, missing fields all fail cleanly.
+A Flask web app for running a small library. Members browse and borrow books; librarians manage the catalogue and the members. I built it to practise the full path from database to rendered page: schema design, authentication, role-based access, and server-side validation.
 
-**Stretch:** due date 14 days after borrowing plus overdue list; librarian approval of new members; one invented rule needing a clash-style check.
+![Books page](docs/books.png)
+![Librarian users page](docs/users.png)
+![All loans page](docs/loans.png)
+![Inventory check](docs/check.png)
 
-**I am ready for bigger projects when I can, with no help:** 
-1. Write a GET/POST route that validates and redirects.
-2. Define two tables with a foreign key and relationship and query across them.
-3. Keep a counter consistent through create/cancel/move.
-4. Guard routes by role and cut off deactivated users. 
-5. Read a traceback and name the cause. 
-6. Rebuild stages 3 and 4 in an empty folder in one sitting.
+## Features
 
-## Notes to self
+**Members**
+- Register, log in, and log out
+- Browse and search books by title or author
+- Borrow a book and return it
+- Dashboard with current loans, and a loan history page filterable by active or returned
 
-### Role based functionalities
+**Librarians**
+- Add, edit, and delete books
+- Search members and activate or deactivate their accounts
+- View all loans, searchable by member name or book title
+- Dashboard with totals for books, members, and active loans
+- Inventory check page that flags any book whose available copies don't match its total minus active loans
 
-1. **Librarian:** 
-- sees the number of books, loans and members in dashboard. 
-- They can further view details of each book, members, and loans. 
-- They can add books, edit, or remove them from catalogue.
-- They can also deactivate and re-activate each member.
-- They can search each book and user by their title and name respectively, in the books and users dashboard.
-- They can search loans from loans dashboard by applying various filters.
+**Rules enforced on the server** (not just hidden in the UI)
+- A book can only be borrowed if copies are available
+- A member can't borrow the same book twice at once
+- A member can have at most 3 active loans
+- A book can't be deleted if it has any loan history
+- Total copies can't be set below the number currently on loan
+- The librarian account can't be deactivated
 
-2. **Members:**
-- see their current loans in dashboard. 
-- They can return the book from dashboard. 
-- They can see book details and whether they are available. 
-- If available, they can loan the book.
-- They can see their current and past loans in the loan history page
+## Security
 
-### Templates
+- Passwords are hashed with Werkzeug; plain passwords are never stored
+- Role-based access through custom decorators: the wrong role gets a 403, and logged-out users are redirected to log in
+- Deactivated users can't log in, and an existing session is dropped on the next request
+- CSRF protection (Flask-WTF) on every POST form
+- Secrets (`SECRET_KEY`, admin credentials) come from environment variables, not the code
 
-Base is the default template, which has... lets say a header, and a footer, which stay visible for every url. all other html files extend base. index is the homepage, which asks user to login or register. then theres register and login files. for librarian, theres dashboard, books, book_details, book_form, members, and loans. for members, theres dashboard, books, book_details, and loan_history.
+## Tech stack
 
-1. base.html
-2. index.html
-3. register.html
-4. login.html
-5. librarian\
-- dashboard.html
-- books.html
-- book_details.html
-- book_form.html
-6. members\
-- dashboard.html
-- books.html
-- book_details.html
-- loan_history.html
+Python, Flask, Flask-SQLAlchemy, SQLite, Flask-Login, Flask-WTF, python-dotenv, Jinja2, Bootstrap 5 (CSS only, loaded from a CDN)
 
-## Notes by AI Assistant
+## Project structure
 
-| Stage | Written by you | Asked me about |
-|---|---|---|
-| 0 | Feature notes, template plan, id warm-up script | Stage 1 planning, id generation, validation approach, warm-up review |
-| 1a | app.py (list, route), base.html, books.html; fixed name clash and typo after review (table now displays) | Bootstrap basics, how to apply classes |
-| 1b | Form attempt in progress | How to break the form into steps, common error meanings |
-| 1 | app.py (list, routes, add route with validation, increment()), base.html, books.html, book_form.html, flash loop | Bootstrap usage, form debugging in steps, where to call increment(), value="{{ }}" pre-fill. Fixes after review: name clash, typo, early return, except that didn't stop, GET-path crash. Explained to you: Post/Redirect/Get, session signing, why available is server-set |
-| 2 | models.py, init_app, seed, add/edit/delete routes, search (prefix match, your choice), loaned formula (found on review, fixed and tested by you), q fix | App context, GET vs POST for delete, Book.id vs book.id, or_(*conditions). Explained to you: loaned trace, confirmation-page idea |
-| 3 | Register, login, load_user inactive rule, logout, approval, role checks, template conditions | load_user explained three ways, Flask-Login setup, three zip reviews that found missing guards and the approval bugs. Asked me for the librarian_required decorator code; explained to you. You apply it to the routes |
-| 4 | Loan model, borrow route, buttons, held_ids, delete rule | Cap and same-book bugs found in review, join approach explained |
-|| Borrow route, held_ids, delete rule, /loans fixes you made yourself | Cleaner books.html and navbar provided on request; |
-| 5 | Return route, dashboard, nav, /check logic, template cleanups | /loans route, form, check.html, books.html and navbar provided by me on request; you applied them. Old and new versions compared at your request |
+```
+app.py          App factory, config, blueprint registration
+models.py       User, Book, Loan models
+auth.py         Register, login, logout
+main.py         Books list, loans list, dashboard (shared by both roles)
+member.py       Borrow and return (member only)
+librarian.py    Book management, user management, inventory check (librarian only)
+access.py       Role decorators and the search helper
+extension.py    LoginManager instance
+seed.py         Sample books and the first librarian account
+templates/      Jinja templates (templates/librarian/ for librarian pages)
+```
+
+## Data model
+
+- `users`: id, name, email (unique), password_hash, role (`member` or `librarian`), active
+- `books`: id, title, author, total_copies, available_copies
+- `loans`: id, user_id, book_id, borrowed_on, returned_on (NULL while the loan is active)
+
+`available_copies` is stored on the book so availability checks are cheap. It should always equal `total_copies` minus the number of active loans, and the librarian's check page verifies exactly that.
+
+## Setup
+
+1. Clone the repo and create a virtual environment:
+   ```
+   python -m venv venv
+   venv\Scripts\activate        # Windows
+   source venv/bin/activate     # macOS / Linux
+   ```
+2. Install dependencies:
+   ```
+   pip install -r requirements.txt
+   ```
+3. Copy `.env.example` to `.env` and fill in the values:
+   ```
+   SECRET_KEY=<a long random string>
+   ADMIN_EMAIL=<email for the librarian login>
+   ADMIN_PASSWORD=<password for the librarian login>
+   ```
+   Generate a key with:
+   ```
+   python -c "import secrets; print(secrets.token_hex(32))"
+   ```
+4. Run the app:
+   ```
+   python app.py
+   ```
+5. Open http://127.0.0.1:5000/
+
+On first run the app creates the SQLite database (in `instance/`), adds two sample books, and creates the librarian account from `ADMIN_EMAIL` and `ADMIN_PASSWORD`. New registrations always get the member role. If the two admin variables aren't set, no librarian is created.
+
+## Routes
+
+| Method | Path | Access | Purpose |
+|---|---|---|---|
+| GET | `/` | public | Default route, redirect to dashboard for logged in users, and login page to new/logged out users |
+| GET, POST | `/register` | public | Create a member account |
+| GET, POST | `/login` | public | Log in |
+| POST | `/logout` | logged in | Log out |
+| GET | `/dashboard` | logged in | Role-specific summary |
+| GET | `/books` | logged in | List and search books |
+| GET | `/loans` | logged in | Loan history (own loans for members, all for librarians) |
+| POST | `/books/<id>/loan` | member | Borrow a book |
+| POST | `/loans/<id>/return` | member | Return a book |
+| GET, POST | `/books/new` | librarian | Add a book |
+| GET, POST | `/books/<id>/edit` | librarian | Edit a book |
+| POST | `/books/<id>/delete` | librarian | Delete a book |
+| GET | `/users` | librarian | List and search members |
+| POST | `/users/<id>/approval` | librarian | Activate or deactivate a member |
+| GET | `/check` | librarian | Inventory consistency check |
+
+## Known limitations
+
+- No due dates, fines, or overdue tracking; a loan only records when a book was borrowed and returned
+- Search matches the start of the title, author, or name only, and `%` and `_` typed by the user aren't escaped
+- Borrowing updates `available_copies` with a read-then-write, which isn't atomic, so two simultaneous requests could take the last copy
+- No pagination on the book, loan, or user lists
+- No password reset, email verification, or login rate limiting
+- SQLite and the Flask development server are fine for a demo, not for production use
+- No automated tests yet
+- No custom JavaScript; every action is a full page request
+
+## Possible next steps
+
+- Add tests for the loan rules and the role checks
+- Make borrowing atomic with a conditional `UPDATE` or a row lock
+- Add due dates and an overdue view
+- Add live search with `fetch()` and a JSON endpoint
+- Move to PostgreSQL and a production server for deployment
