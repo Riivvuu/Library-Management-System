@@ -19,7 +19,8 @@ def seed():
         adm_email = os.environ.get("ADMIN_EMAIL")
         adm_password = os.environ.get("ADMIN_PASSWORD")
         if not adm_email or not adm_password:
-            return  # no admin created; set ADMIN_EMAIL / ADMIN_PASSWORD
+            print("No ADMIN_EMAIL/ADMIN_PASSWORD set; no librarian created")
+            return
         admin = User(
             name=adm_name,
             email=adm_email,

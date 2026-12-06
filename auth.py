@@ -55,7 +55,7 @@ def login():
         user = User.query.filter_by(email=email).first()
         if not email or not password:
             flash("Enter all details", "danger")
-            return render_template("login.html", email=email, password=password)
+            return render_template("login.html", email=email)
         if user is None or not check_password_hash(user.password_hash, password):
             flash("Invalid password or email", "danger")
             return render_template("login.html")
