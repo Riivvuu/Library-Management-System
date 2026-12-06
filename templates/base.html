@@ -14,17 +14,17 @@
         <span class="navbar-brand mb-0 h1">Library Management System</span>
         {% if current_user.is_authenticated %}
         <div class="navbar-nav me-auto gap-2">
-            <a class="nav-link" href="{{ url_for('dashboard') }}">Dashboard</a>
-            <a class="nav-link" href="{{ url_for('books') }}">Books</a>
+            <a class="nav-link" href="{{ url_for('main.dashboard') }}">Dashboard</a>
+            <a class="nav-link" href="{{ url_for('main.books') }}">Books</a>
             {% if current_user.role == "librarian" %}
-            <a class="nav-link" href="{{ url_for('loans') }}">Loans</a>
-            <a class="nav-link" href="{{ url_for('users') }}">Users</a>
-            <a class="nav-link" href="{{ url_for('check') }}">Check</a>
+            <a class="nav-link" href="{{ url_for('main.loans') }}">Loans</a>
+            <a class="nav-link" href="{{ url_for('librarian.users') }}">Users</a>
+            <a class="nav-link" href="{{ url_for('librarian.check') }}">Check</a>
             {% elif current_user.role == "member" %}
-            <a class="nav-link" href="{{ url_for('loans') }}">My loans</a>
+            <a class="nav-link" href="{{ url_for('main.loans') }}">My loans</a>
             {% endif %}
         </div>
-        <form action="/logout" method="POST" class="d-inline">
+        <form action="{{url_for('auth.logout')}}" method="POST" class="d-inline">
             <button type="submit" class="btn btn-danger">Logout</button>
         </form>
         {% endif %}

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block content %}
-<form action="{{ url_for('loans') }}" method="GET" class="d-flex gap-2 mb-3">
+<form action="{{ url_for('main.loans') }}" method="GET" class="d-flex gap-2 mb-3">
     <input type="text" name="q" value="{{ q }}" class="form-control"
         placeholder="{{ 'Search by user or book' if current_user.role == 'librarian' else 'Search by book' }}">
     <select name="status" class="form-select">
@@ -40,7 +40,7 @@
 
             <td>
                 {% if current_user.role=="member" and loan.returned_on is none %}
-                <form action="{{ url_for('loan_return', loan_id=loan.id) }}" method="POST">
+                <form action="{{ url_for('member.loan_return', loan_id=loan.id) }}" method="POST">
                     <button type="submit" class="btn btn-primary">Return</button>
                 </form>
                 {% endif %}
